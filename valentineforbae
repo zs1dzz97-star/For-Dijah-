@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine 💘</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Comic Sans MS', Arial, sans-serif;
+  background: linear-gradient(135deg, #ffb6c1, #ffe4e1);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  text-align: center;
+}
+
+#container {
+  width: 100%;
+  max-width: 900px;
+  padding: 20px;
+}
+
+h2 {
+  font-size: 36px;
+  margin-bottom: 40px;
+}
+
+.buttons {
+  position: relative;
+  height: 240px;
+}
+
+button {
+  position: absolute;
+  border-radius: 18px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.25s ease, padding 0.25s ease, font-size 0.25s ease;
+}
+
+#yesBtn {
+  left: 10%;
+  top: 80px;
+  background: #ff1493;
+  color: white;
+  padding: 18px 36px;
+  font-size: 22px;
+}
+
+#noBtn {
+  left: 70%;
+  top: 80px;
+  background: #d3d3d3;
+  padding: 18px 36px;
+  font-size: 22px;
+}
+
+/* 🎵 TAP TO START OVERLAY */
+#startOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,182,193,0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 999;
+}
+
+.heart {
+  position: absolute;
+  bottom: -20px;
+  font-size: 24px;
+  animation: floatUp 6s linear infinite;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-100vh); opacity: 0; }
+}
+
+.confetti {
+  position: fixed;
+  font-size: 22px;
+  animation: confettiFall 2.5s linear forwards;
+  pointer-events: none;
+}
+
+@keyframes confettiFall {
+  from { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+  to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+@media (max-width: 600px) {
+  h2 { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 🎵 REAL background music -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_8f1c0d5dfc.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Tap to start -->
+<div id="startOverlay">Tap to start ❤️</div>
+
+<div id="container">
+  <h2 id="text"></h2>
+
+  <div class="buttons" id="buttons" style="display:none;">
+    <button id="yesBtn">Obviously 💖</button>
+    <button id="noBtn">No</button>
+  </div>
+</div>
+
+<script>
+const textEl = document.getElementById("text");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const buttons = document.getElementById("buttons");
+const music = document.getElementById("bgMusic");
+const overlay = document.getElementById("startOverlay");
+
+const introTexts = [
+  "Alright... calm it down now. I made this for you",
+  "Let's stop fighting pls",
+  "Will you be my Valentine?"
+];
+
+const noTexts = [
+  "Calm down, you know you want to",
+  "Hold on think about it for a minute dijah",
+  "madam, take your time pls",
+  "JUST CLICK YES BRUV"
+];
+
+let introIndex = 0;
+let noClicks = 0;
+let running = false;
+let noX, noY;
+let padding = 18;
+let fontSize = 22;
+
+/* 🔓 UNLOCK AUDIO (guaranteed) */
+overlay.addEventListener("click", () => {
+  music.volume = 0.35;
+  music.play();
+  overlay.remove();
+  showIntro();
+}, { once: true });
+
+function showIntro() {
+  textEl.textContent = introTexts[introIndex++];
+  if (introIndex < introTexts.length) {
+    setTimeout(showIntro, 2000);
+  } else {
+    buttons.style.display = "block";
+    noX = noBtn.offsetLeft;
+    noY = noBtn.offsetTop;
+  }
+}
+
+noBtn.addEventListener("click", () => {
+  if (navigator.vibrate) navigator.vibrate(120);
+
+  textEl.textContent = noTexts[noClicks % noTexts.length];
+  noClicks++;
+
+  yesBtn.style.transform = `scale(${1 + noClicks * 0.2})`;
+
+  if (fontSize > 8) {
+    padding -= 2;
+    fontSize -= 2;
+    noBtn.style.padding = `${padding}px ${padding * 2}px`;
+    noBtn.style.fontSize = `${fontSize}px`;
+  }
+
+  if (noClicks >= 4) running = true;
+  if (fontSize <= 8) noBtn.style.display = "none";
+});
+
+document.addEventListener("mousemove", (e) => {
+  if (!running || noBtn.style.display === "none") return;
+
+  const rect = noBtn.getBoundingClientRect();
+  const dx = rect.left + rect.width / 2 - e.clientX;
+  const dy = rect.top + rect.height / 2 - e.clientY;
+  const dist = Math.hypot(dx, dy);
+  if (dist > 140) return;
+
+  noX += (dx / dist) * 12;
+  noY += (dy / dist) * 12;
+
+  noX = Math.max(0, Math.min(buttons.clientWidth - rect.width, noX));
+  noY = Math.max(0, Math.min(buttons.clientHeight - rect.height, noY));
+
+  noBtn.style.left = noX + "px";
+  noBtn.style.top = noY + "px";
+});
+
+yesBtn.addEventListener("click", () => {
+  textEl.textContent = "LOVE YOUUUU ❤️❤️❤️";
+  textEl.style.fontSize = "48px";
+  buttons.style.display = "none";
+  launchConfetti();
+});
+
+function launchConfetti() {
+  const emojis = ["❤️","💖","✨","💕"];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    c.style.left = Math.random() * 100 + "vw";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+
+setInterval(() => {
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = "❤️";
+  h.style.left = Math.random() * 100 + "vw";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 8000);
+}, 600);
+</script>
+
+</body>
+</html>
